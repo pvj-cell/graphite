@@ -39,6 +39,8 @@ Column {
     }
     Rectangle {
         width: root.width; height: 66; radius: root.theme.radius; color: root.theme.surface
+        border.color: root.theme.border
+        border.width: 1
         Column {
             anchors { fill: parent; margins: 9 }
             spacing: 3
@@ -50,6 +52,8 @@ Column {
     Rectangle {
         id: resourcesCard
         width: root.width; height: systemContent.implicitHeight + 18; radius: root.theme.radius; color: root.theme.surface
+        border.color: root.theme.border
+        border.width: 1
         Column {
             id: systemContent
             x: 10; y: 9; width: parent.width - 20; spacing: 12
@@ -67,6 +71,8 @@ Column {
     }
     Rectangle {
         width: root.width; height: Math.max(networkContent.implicitHeight + 18, root.height - resourcesCard.height - 66 - 2 * root.spacing); radius: root.theme.radius; color: root.theme.surface
+        border.color: root.theme.border
+        border.width: 1
         Column {
             id: networkContent
             x: 10; y: 9; width: parent.width - 20; spacing: 4

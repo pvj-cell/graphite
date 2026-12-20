@@ -17,6 +17,7 @@ PanelWindow {
     required property var niri
     required property var media
     property var spectrumService: null
+    property var timerService: null
     readonly property bool spectrumRequested: dashboardPopup.spectrumRequested
     required property var notifications
     required property var monitor
@@ -274,6 +275,7 @@ PanelWindow {
     DashboardPopup {
         id: dashboardPopup
         spectrumService: root.spectrumService
+        timerService: root.timerService
         monitor: root.monitor
         notifications: root.notifications
         theme: root.theme

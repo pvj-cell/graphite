@@ -22,6 +22,10 @@ ShellRoot {
     SystemMonitor { id: systemMonitor; diagnostics: false; active: true }
     NotificationService { id: notificationService; niri: niriService }
     SystemNotificationTransport { id: systemNotifications; notifications: notificationService }
+    TimerService {
+        id: countdownService
+        transport: systemNotifications
+    }
     BatteryEventBridge { detector: systemEvents; transport: systemNotifications }
     BluetoothEventBridge { detector: systemEvents; transport: systemNotifications }
     NotificationOverlay { id: notificationOverlay; theme: palette; service: notificationService }
@@ -97,6 +101,7 @@ ShellRoot {
             niri: niriService
             media: mediaService
             spectrumService: graphiteSpectrumService
+            timerService: countdownService
             notifications: notificationService
             trayService: trayState
             brightnessService: brightnessState

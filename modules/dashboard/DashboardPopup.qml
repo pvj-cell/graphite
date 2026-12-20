@@ -10,6 +10,7 @@ PopupWindow {
     property var spectrumService: null
     readonly property bool spectrumRequested: root.visible && root.page === 1 && mediaPage.spectrumRequested
     required property var notifications
+    property var timerService: null
     required property var monitor
     Connections {
         target: root.notifications
@@ -41,6 +42,8 @@ PopupWindow {
     }
     Timer { interval: 30000; repeat: true; running: root.visible; onTriggered: if (!uptimeProcess.running) uptimeProcess.running = true }
     onVisibleChanged: {
+        if (!visible && timerCard)
+            timerCard.cancelEdit()
         updateViewing()
         if (visible) {
         page = 0
@@ -72,47 +75,19 @@ PopupWindow {
             CalendarWidget {
                 id: calendar
                 theme: root.theme; today: clock.date; uptime: root.uptime
+                border.color: root.theme.border
+                border.width: 1
                 photoSource: "file://" + Quickshell.env("HOME") + "/.local/share/graphite/personal/overview.jpg"
                 width: 250; height: parent.height - 66
                 anchors.left: overviewStats.right; anchors.leftMargin: 10
             }
-            Rectangle {
-                width: calendar.width; height: 56; anchors.left: calendar.left; anchors.bottom: parent.bottom
-                radius: root.theme.radius; color: root.theme.surface
-                Row {
-                    anchors.left: parent.left
-                    anchors.leftMargin: 12
-                    anchors.verticalCenter: parent.verticalCenter
-                    spacing: 8
-                    Canvas {
-                        id: bellIcon
-                        width: 20; height: 20
-                        anchors.verticalCenter: parent.verticalCenter
-                        property color ink: root.notifications.unread > 0 ? root.theme.foreground : root.theme.muted
-                        onInkChanged: requestPaint()
-                        onPaint: {
-                            const c = getContext("2d")
-                            c.clearRect(0, 0, width, height)
-                            c.strokeStyle = ink
-                            c.lineWidth = 1.5
-                            c.lineCap = "round"
-                            c.lineJoin = "round"
-                            c.beginPath()
-                            c.moveTo(3, 15); c.lineTo(5, 12); c.lineTo(5, 8)
-                            c.bezierCurveTo(5, 1, 15, 1, 15, 8)
-                            c.lineTo(15, 12); c.lineTo(17, 15); c.closePath(); c.stroke()
-                            c.beginPath(); c.moveTo(8, 17); c.quadraticCurveTo(10, 20, 12, 17); c.stroke()
-                        }
-                    }
-                    Column {
-                        anchors.verticalCenter: parent.verticalCenter
-                        spacing: 3
-                        Text { text: "Notifications"; color: root.theme.foreground; font.family: root.theme.monoFamily; font.pixelSize: 12 }
-                        Text { text: root.notifications.unread + " unread"; color: root.theme.muted; font.family: root.theme.monoFamily; font.pixelSize: 11 }
-                    }
-                }
-                Text { anchors.right: parent.right; anchors.rightMargin: 12; anchors.verticalCenter: parent.verticalCenter; text: "›"; color: root.theme.muted; font.pixelSize: 18 }
-                MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.page = 3 }
+            TimerCard {
+                id: timerCard
+                width: calendar.width; height: 56
+                anchors.left: calendar.left
+                anchors.bottom: parent.bottom
+                theme: root.theme
+                service: root.timerService
             }
             Rectangle {
                 id: artPanel

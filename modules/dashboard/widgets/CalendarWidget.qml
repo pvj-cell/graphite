@@ -32,7 +32,7 @@ Rectangle {
         spacing: 3
         Label { anchors.horizontalCenter: parent.horizontalCenter; text: Qt.formatDateTime(root.today, "HH:mm"); font.pixelSize: 30 }
         Label { anchors.horizontalCenter: parent.horizontalCenter; text: Qt.locale("en_US").toString(root.today, "dddd, dd MMMM"); color: root.theme.secondary }
-        Label { anchors.horizontalCenter: parent.horizontalCenter; text: "Uptime: " + root.uptime; color: root.theme.muted }
+        Label { anchors.horizontalCenter: parent.horizontalCenter; text: "Uptime: " + root.uptime; color: root.theme.muted; topPadding: 2 }
         Rectangle { width: parent.width; height: 1; color: root.theme.border }
     }
 

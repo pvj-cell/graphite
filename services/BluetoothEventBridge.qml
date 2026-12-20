@@ -43,6 +43,8 @@ Scope {
         required property var modelData
         property string deviceId: ""
         property bool hadValidTelemetry: false
+        property var previousConnection: null
+        readonly property var connectionState: modelData?.state
         readonly property var sample: [
             modelData?.connected === true,
             modelData?.batteryAvailable === true,
@@ -52,9 +54,32 @@ Scope {
         Component.onCompleted: {
             deviceId = modelData?.dbusPath || ""
             bridge.removedDevices.delete(deviceId)
+            readConnection()
             Qt.callLater(readDevice)
         }
         onSampleChanged: Qt.callLater(readDevice)
+        onConnectionStateChanged: readConnection()
+
+        function readConnection(): void {
+            if (!deviceId || modelData?.dbusPath !== deviceId)
+                return
+
+            let connected
+
+            if (connectionState === BluetoothDeviceState.Connected)
+                connected = true
+            else if (connectionState === BluetoothDeviceState.Disconnected)
+                connected = false
+            else
+                return
+
+            const previous = previousConnection
+            previousConnection = connected
+
+            bridge.detector.updateBluetoothConnection(
+                deviceId, previous, connected
+            )
+        }
 
         function readDevice(): void {
             if (!deviceId || modelData?.dbusPath !== deviceId)
@@ -72,7 +97,9 @@ Scope {
     Connections {
         target: root.detector
         function onEventDetected(kind: string, deviceId: string, percentage: var, bypassDnd: bool): void {
-            if (kind !== "bluetooth-battery-low")
+            if (kind !== "bluetooth-battery-low"
+                && kind !== "bluetooth-connected"
+                && kind !== "bluetooth-disconnected")
                 return
 
             for (let i = 0; i < devices.count; ++i) {
@@ -85,8 +112,20 @@ Scope {
                 const hardwareName = String(device?.deviceName || "").replace(/[\u0000-\u001f\u007f]/g, " ").trim()
                 const name = alias || hardwareName || "Bluetooth device"
                 const icon = device?.icon
-                root.transport.send(icon && Quickshell.hasThemeIcon(icon) ? icon : "bluetooth-symbolic",
-                    "Low Bluetooth battery", name + " battery level is at " + percentage + "%.", "1")
+                const notificationIcon = icon && Quickshell.hasThemeIcon(icon)
+                    ? icon : "bluetooth-symbolic"
+
+                if (kind === "bluetooth-battery-low") {
+                    root.transport.send(notificationIcon,
+                        "Low Bluetooth battery",
+                        name + " battery level is at " + percentage + "%.", "1")
+                } else {
+                    root.transport.send(notificationIcon,
+                        kind === "bluetooth-connected"
+                            ? "Bluetooth connected"
+                            : "Bluetooth disconnected",
+                        name, "1")
+                }
                 return
             }
         }

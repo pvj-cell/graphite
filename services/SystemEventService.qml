@@ -71,6 +71,19 @@ QtObject {
             eventDetected(currentPower ? "charger-disconnected" : "charger-connected", "", null, false)
     }
 
+    function updateBluetoothConnection(deviceId: string, previous: var, connected: var): void {
+        if (!active || deviceId === ""
+            || typeof previous !== "boolean"
+            || typeof connected !== "boolean"
+            || previous === connected)
+            return
+
+        eventDetected(
+            connected ? "bluetooth-connected" : "bluetooth-disconnected",
+            deviceId, null, false
+        )
+    }
+
     // Keep a latch across temporary disconnects or missing telemetry.
     function updateBluetooth(deviceId: string, connected: var, batteryAvailable: var, percentage: var): void {
         if (!active || deviceId === "" || connected !== true || batteryAvailable !== true
